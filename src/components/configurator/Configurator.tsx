@@ -212,6 +212,7 @@ function ConfiguratorBody({ fromUrl }: { fromUrl: string | null }) {
                 <p className="font-display text-[40px] leading-tight font-extrabold tabular-nums">{formatEuro(totals.price)}</p>
                 <p className="mt-2 text-sm text-[#bbb]">
                   {profit !== null && `Your profit at shelf price: ${formatEuro(profit * mc)} (${formatPercent(shelfMargin(product))}). `}
+                  {/* Board wording: retailPerBox is the single-box list price (UVP in the brief), so the saving is UVP minus price. */}
                   You save {formatEuro(totals.margin)} vs. single-box list price.
                 </p>
               </div>

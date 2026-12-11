@@ -25,7 +25,7 @@ export function Header() {
   const shown = hydrated ? count : 0;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#eee] bg-white px-4 py-4 sm:px-6">
+    <header className="relative z-40 border-b lg:sticky lg:top-0 border-[#eee] bg-white px-4 py-4 sm:px-6">
       <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4">
         <Link href="/" aria-label="MyCones, home">
           <Logo />
