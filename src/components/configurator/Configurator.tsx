@@ -70,9 +70,13 @@ function ProductCard({ p, active, onSelect }: { p: Product; active: boolean; onS
   );
 }
 
+/** Remounts when ?paper= changes, so a client-side link like /?paper=coloured#build takes effect. */
 export function Configurator() {
-  const params = useSearchParams();
-  const fromUrl = params.get("paper");
+  const fromUrl = useSearchParams().get("paper");
+  return <ConfiguratorBody key={fromUrl ?? ""} fromUrl={fromUrl} />;
+}
+
+function ConfiguratorBody({ fromUrl }: { fromUrl: string | null }) {
   const [paper, setPaperState] = useState<Paper>(isPaper(fromUrl) ? fromUrl : "original");
   const [packType, setPackType] = useState<PackType>(() => packTypesFor(paper)[0]);
   const [sku, setSku] = useState<string | null>(null);

@@ -29,15 +29,15 @@ const securityHeaders = [
 // Old German routes of the previous shop. Temporary until the new structure is approved.
 const oldRoutes: [string, string][] = [
   ["/warenkorb", "/cart"],
-  ["/konfigurator", "/#configurator"],
-  ["/shop", "/#configurator"],
+  ["/konfigurator", "/#build"],
+  ["/shop", "/#build"],
   ["/kontakt", "/"],
   ["/b2b", "/"],
   ["/b2b/dashboard", "/"],
   ["/blog", "/"],
-  ["/produkt/:slug", "/#margins"],
-  ["/the-original-cones", "/#configurator"],
-  ["/the-original-cones/colored", "/?paper=coloured#configurator"],
+  ["/produkt/:slug", "/#all"],
+  ["/the-original-cones", "/#build"],
+  ["/the-original-cones/colored", "/?paper=coloured#build"],
 ];
 
 const nextConfig: NextConfig = {
