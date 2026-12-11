@@ -12,7 +12,7 @@ export default async function PriceListRequestPage({ searchParams }: { searchPar
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <h1 className="text-3xl font-extrabold">Request the {label} price list</h1>
       <p className="mt-2 text-black/70">RAW and Hybrid are sold on request. Leave your business details and we send you the current list.</p>
-      <RequestForm initialBrand={initial} />
+      <RequestForm key={initial} initialBrand={initial} />
     </div>
   );
 }
