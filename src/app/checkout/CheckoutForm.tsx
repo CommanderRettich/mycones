@@ -63,7 +63,13 @@ export function CheckoutForm() {
       lines,
     };
     startTransition(async () => {
-      const res = await submitOrder(payload);
+      let res;
+      try {
+        res = await submitOrder(payload);
+      } catch {
+        setErrors({ lines: "Connection problem, nothing was sent. Your details are kept, please try again." });
+        return;
+      }
       if (!res.ok) {
         setErrors(res.errors);
         return;

@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import { MAX_MC_PER_LINE, isValidMcQuantity } from "@/lib/checkout";
 import { knownSkus } from "@/lib/price-list";
 
@@ -12,7 +12,8 @@ export interface CartLine {
 
 interface CartState {
   lines: CartLine[];
-  add: (sku: string, mc: number) => void;
+  /** Returns how many mastercartons were actually added (the line is capped at MAX_MC_PER_LINE). */
+  add: (sku: string, mc: number) => number;
   setMc: (sku: string, mc: number) => void;
   remove: (sku: string) => void;
   clear: () => void;
@@ -37,19 +38,46 @@ function sanitise(raw: unknown): CartLine[] {
   return out;
 }
 
+/** Blocked or full storage must not break the cart: it then lives in memory for this visit. */
+const safeStorage: StateStorage = {
+  getItem: (k) => {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  setItem: (k, v) => {
+    try {
+      localStorage.setItem(k, v);
+    } catch {
+      // ignore, see above
+    }
+  },
+  removeItem: (k) => {
+    try {
+      localStorage.removeItem(k);
+    } catch {
+      // ignore, see above
+    }
+  },
+};
+
 export const useCart = create<CartState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       lines: [],
-      add: (sku, mc) =>
-        set((s) => {
-          if (!knownSkus.has(sku)) return s;
-          const existing = s.lines.find((l) => l.sku === sku);
-          if (existing) {
-            return { lines: s.lines.map((l) => (l.sku === sku ? { sku, mc: clamp(l.mc + mc) } : l)) };
-          }
-          return { lines: [...s.lines, { sku, mc: clamp(mc) }] };
-        }),
+      add: (sku, mc) => {
+        if (!knownSkus.has(sku) || !isValidMcQuantity(mc)) return 0;
+        const lines = get().lines;
+        const before = lines.find((l) => l.sku === sku)?.mc ?? 0;
+        const after = clamp(before + mc);
+        if (after === before) return 0;
+        set({
+          lines: before > 0 ? lines.map((l) => (l.sku === sku ? { sku, mc: after } : l)) : [...lines, { sku, mc: after }],
+        });
+        return after - before;
+      },
       setMc: (sku, mc) => set((s) => ({ lines: s.lines.map((l) => (l.sku === sku ? { sku, mc: clamp(mc) } : l)) })),
       remove: (sku) => set((s) => ({ lines: s.lines.filter((l) => l.sku !== sku) })),
       clear: () => set({ lines: [] }),
@@ -57,7 +85,7 @@ export const useCart = create<CartState>()(
     {
       name: "mycones-cart",
       version: 1,
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => safeStorage),
       partialize: (s) => ({ lines: s.lines }),
       merge: (persisted, current) => ({ ...current, lines: sanitise(persisted) }),
     },

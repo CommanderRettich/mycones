@@ -94,7 +94,7 @@ export function Configurator() {
   const [packType, setPackType] = useState<PackType>(() => packTypesFor(paper)[0]);
   const [sku, setSku] = useState<string | null>(null);
   const [mc, setMc] = useState(1);
-  const [added, setAdded] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
   const add = useCart((s) => s.add);
 
   const packTypes = useMemo(() => packTypesFor(paper), [paper]);
@@ -107,20 +107,24 @@ export function Configurator() {
     const types = packTypesFor(next);
     if (!types.includes(packType)) setPackType(types[0]);
     setSku(null);
-    setAdded(false);
+    setNote(null);
   }
 
   function changeMc(next: number) {
     if (!Number.isFinite(next)) return;
     setMc(Math.min(MAX_MC_PER_LINE, Math.max(1, Math.round(next))));
-    setAdded(false);
+    setNote(null);
   }
 
   function addToCart() {
     if (!product || !totals) return;
-    add(product.sku, mc);
-    track("add_to_cart", { sku: product.sku, mc, value: totals.price });
-    setAdded(true);
+    const added = add(product.sku, mc);
+    if (added === 0) {
+      setNote(`Your cart already holds the maximum of ${MAX_MC_PER_LINE} mastercartons for this article.`);
+      return;
+    }
+    track("add_to_cart", { sku: product.sku, mc: added, value: lineTotals(product, added).price });
+    setNote(added < mc ? `Added ${added} (limit ${MAX_MC_PER_LINE} per article).` : "Added.");
   }
 
   return (
@@ -154,7 +158,7 @@ export function Configurator() {
                   onClick={() => {
                     setPackType(t);
                     setSku(null);
-                    setAdded(false);
+                    setNote(null);
                   }}
                 >
                   {PACK_TYPE_LABELS[t]}
@@ -173,7 +177,7 @@ export function Configurator() {
                   active={product?.sku === p.sku}
                   onSelect={() => {
                     setSku(p.sku);
-                    setAdded(false);
+                    setNote(null);
                   }}
                 />
               ))}
@@ -239,9 +243,9 @@ export function Configurator() {
                   Add {mc} mastercarton{mc === 1 ? "" : "s"} to cart
                 </button>
                 <p className="mt-3 min-h-5 text-center text-sm" role="status">
-                  {added && (
+                  {note && (
                     <>
-                      Added. <Link href="/cart" className="font-semibold underline underline-offset-4">Go to cart</Link>
+                      {note} <Link href="/cart" className="font-semibold underline underline-offset-4">Go to cart</Link>
                     </>
                   )}
                 </p>

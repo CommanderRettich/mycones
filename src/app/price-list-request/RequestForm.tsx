@@ -13,6 +13,7 @@ export function RequestForm({ initialBrand }: { initialBrand: RequestBrand }) {
   const router = useRouter();
   const [brand, setBrand] = useState<RequestBrand>(initialBrand);
   const [errors, setErrors] = useState<RequestErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -29,7 +30,14 @@ export function RequestForm({ initialBrand }: { initialBrand: RequestBrand }) {
       ageConfirmed: fd.get("ageConfirmed") === "on",
     };
     startTransition(async () => {
-      const res = await submitPriceListRequest(payload);
+      setFormError(null);
+      let res;
+      try {
+        res = await submitPriceListRequest(payload);
+      } catch {
+        setFormError("Connection problem, nothing was sent. Your details are kept, please try again.");
+        return;
+      }
       if (!res.ok) {
         setErrors(res.errors);
         return;
@@ -83,6 +91,7 @@ export function RequestForm({ initialBrand }: { initialBrand: RequestBrand }) {
         </label>
         {errors.ageConfirmed && <p className="mt-1 text-sm text-cherry" role="alert">{errors.ageConfirmed}</p>}
       </div>
+      {formError && <p className="rounded-lg bg-cherry-soft p-3 text-sm text-cherry" role="alert">{formError}</p>}
       <button type="submit" disabled={pending} className="rounded-full bg-cherry px-6 py-3 font-semibold text-white hover:bg-cherry-dark disabled:opacity-60">
         {pending ? "Sending…" : "Request price list"}
       </button>

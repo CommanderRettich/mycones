@@ -39,7 +39,7 @@ export function CartView() {
       <ul className="divide-y divide-black/10 rounded-2xl ring-1 ring-black/10">
         {rows.map(({ p, t }) => (
           <li key={p.sku} className="flex flex-wrap items-center gap-4 p-4">
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 basis-full sm:basis-auto sm:flex-1">
               <p className="font-bold">{p.name}</p>
               <p className="text-sm text-black/60">
                 {p.sku} · {paperLabel(p)} · {formatInt(t.cones)} cones
@@ -55,7 +55,7 @@ export function CartView() {
                 <Plus className="size-4" aria-hidden />
               </button>
             </div>
-            <p className="w-28 text-right font-bold tabular-nums">{formatEuro(t.price)}</p>
+            <p className="ml-auto w-28 text-right font-bold tabular-nums">{formatEuro(t.price)}</p>
             <button type="button" onClick={() => remove(p.sku)} className="p-2 text-black/50 hover:text-cherry" aria-label={`Remove ${p.sku}`}>
               <Trash2 className="size-4" aria-hidden />
             </button>

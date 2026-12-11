@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const KEY = "mycones-age-18";
 const EVENT = "mycones-age";
@@ -14,7 +14,11 @@ function subscribe(cb: () => void) {
   };
 }
 
+/** Fallback when storage is blocked: the answer holds for this page load. */
+let confirmedInMemory = false;
+
 function confirmed(): boolean {
+  if (confirmedInMemory) return true;
   try {
     return localStorage.getItem(KEY) === "yes";
   } catch {
@@ -26,9 +30,26 @@ function confirmed(): boolean {
 export function AgeGate() {
   const ok = useSyncExternalStore(subscribe, confirmed, () => false);
   const [denied, setDenied] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const yesRef = useRef<HTMLButtonElement>(null);
+
+  // While the gate is open the page behind it is inert: no Tab, no click, no screen reader.
+  useEffect(() => {
+    if (ok) return;
+    const others = Array.from(document.body.children).filter(
+      (el): el is HTMLElement => el instanceof HTMLElement && el !== ref.current,
+    );
+    for (const el of others) el.inert = true;
+    yesRef.current?.focus();
+    return () => {
+      for (const el of others) el.inert = false;
+    };
+  }, [ok]);
+
   if (ok) return null;
 
   function yes() {
+    confirmedInMemory = true;
     try {
       localStorage.setItem(KEY, "yes");
     } catch {
@@ -38,7 +59,7 @@ export function AgeGate() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/95 p-4" role="dialog" aria-modal="true" aria-labelledby="age-title">
+    <div ref={ref} className="fixed inset-0 z-50 flex items-center justify-center bg-ink/95 p-4" role="dialog" aria-modal="true" aria-labelledby="age-title">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center">
         <p className="font-display text-2xl font-extrabold">
           my<span className="text-cherry">cones</span>
@@ -51,7 +72,7 @@ export function AgeGate() {
           </p>
         ) : (
           <div className="mt-6 flex gap-3">
-            <button type="button" onClick={yes} className="flex-1 rounded-full bg-cherry px-5 py-3 font-semibold text-white hover:bg-cherry-dark">
+            <button ref={yesRef} type="button" onClick={yes} className="flex-1 rounded-full bg-cherry px-5 py-3 font-semibold text-white hover:bg-cherry-dark">
               Yes, I am 18+
             </button>
             <button type="button" onClick={() => setDenied(true)} className="flex-1 rounded-full border border-black/20 px-5 py-3 font-semibold hover:bg-black/5">
