@@ -78,7 +78,10 @@ export const useCart = create<CartState>()(
         });
         return after - before;
       },
-      setMc: (sku, mc) => set((s) => ({ lines: s.lines.map((l) => (l.sku === sku ? { sku, mc: clamp(mc) } : l)) })),
+      setMc: (sku, mc) => {
+        if (!Number.isFinite(mc)) return;
+        set((s) => ({ lines: s.lines.map((l) => (l.sku === sku ? { sku, mc: clamp(mc) } : l)) }));
+      },
       remove: (sku) => set((s) => ({ lines: s.lines.filter((l) => l.sku !== sku) })),
       clear: () => set({ lines: [] }),
     }),

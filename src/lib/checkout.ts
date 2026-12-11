@@ -58,7 +58,7 @@ export interface Order {
   lines: OrderLine[];
 }
 
-export type OrderField = Exclude<keyof Order, "ageConfirmed"> | "ageConfirmed";
+export type OrderField = keyof Order;
 export type OrderErrors = Partial<Record<OrderField, string>>;
 export type OrderResult = { ok: true; order: Order } | { ok: false; errors: OrderErrors };
 
