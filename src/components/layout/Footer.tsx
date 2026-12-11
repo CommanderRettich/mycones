@@ -1,60 +1,55 @@
 import Link from "next/link";
+import { CONTACT_EMAILS, SISTER_SITES, TEST_MODE } from "@/lib/site";
+import { ContactEmail } from "@/components/ui/ContactEmail";
 
 export function Footer() {
   return (
-    <footer className="border-t border-neutral-200 bg-neutral-50">
-      <div className="mx-auto max-w-7xl px-4 py-12">
-        <div className="grid gap-8 md:grid-cols-4">
-          <div>
-            <div className="mb-3 flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400 text-sm font-bold text-black">
-                MC
-              </div>
-              <span className="font-bold">MyCones</span>
-            </div>
-            <p className="text-sm text-neutral-500">
-              Das Original seit 1994 — in Europa entwickelt, weltweit
-              geliefert. Powered by The Original Cones.
-            </p>
-          </div>
-
-          <div>
-            <h4 className="mb-3 text-sm font-semibold">Shop</h4>
-            <ul className="space-y-2 text-sm text-neutral-500">
-              <li><Link href="/shop" className="hover:text-neutral-900">Alle Produkte</Link></li>
-              <li><Link href="/the-original-cones" className="hover:text-neutral-900">The Original Cones</Link></li>
-              <li><Link href="/the-original-cones/colored" className="hover:text-neutral-900">Colored Cones</Link></li>
-              <li><Link href="/konfigurator" className="hover:text-neutral-900">Konfigurator</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="mb-3 text-sm font-semibold">Für Händler</h4>
-            <ul className="space-y-2 text-sm text-neutral-500">
-              <li><Link href="/b2b" className="hover:text-neutral-900">Händler werden</Link></li>
-              <li><Link href="/b2b/dashboard" className="hover:text-neutral-900">Händler-Dashboard</Link></li>
-              <li><Link href="/kontakt" className="hover:text-neutral-900">Kontakt</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="mb-3 text-sm font-semibold">Rechtliches</h4>
-            <ul className="space-y-2 text-sm text-neutral-500">
-              <li><Link href="#" className="hover:text-neutral-900">Impressum</Link></li>
-              <li><Link href="#" className="hover:text-neutral-900">Datenschutz</Link></li>
-              <li><Link href="#" className="hover:text-neutral-900">AGB</Link></li>
-              <li><Link href="#" className="hover:text-neutral-900">Widerrufsrecht</Link></li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="mt-8 border-t border-neutral-200 pt-6 text-center text-xs text-neutral-400">
-          <p>
-            Vandenberg Special Products B.V. — Mountain High | Rotterdam, NL
-            seit 1994
+    <footer className="mt-24 bg-ink text-white/80">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3">
+        <div>
+          <p className="font-display text-xl font-extrabold text-white">
+            my<span className="text-cherry">cones</span>
           </p>
+          <p className="mt-3 max-w-xs text-sm">
+            Trade supply of The Original Cones, RAW and Hybrid for shops in Germany, Austria, Switzerland and
+            Benelux. Sold by the mastercarton.
+          </p>
+          <p className="mt-3 text-sm">For adults 18+ only.</p>
+        </div>
+        <div>
+          <h2 className="text-sm font-bold uppercase tracking-wider text-white">Contact</h2>
+          <ul className="mt-3 space-y-1 text-sm">
+            {CONTACT_EMAILS.map((e) => (
+              <li key={e}>
+                <ContactEmail email={e} />
+              </li>
+            ))}
+          </ul>
+          <ul className="mt-4 space-y-1 text-sm">
+            <li><Link href="/#configurator" className="hover:text-white">Configurator</Link></li>
+            <li><Link href="/range" className="hover:text-white">Range</Link></li>
+            <li><Link href="/price-list-request" className="hover:text-white">RAW and Hybrid price list</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h2 className="text-sm font-bold uppercase tracking-wider text-white">Our sites</h2>
+          <ul className="mt-3 space-y-2 text-sm">
+            {SISTER_SITES.map((s) => (
+              <li key={s.href}>
+                <a href={s.href} className="font-semibold text-white hover:text-cherry" rel="noopener">
+                  {s.label}
+                </a>
+                <span className="block text-white/60">{s.purpose}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
+      {TEST_MODE && (
+        <p className="border-t border-white/10 px-4 py-3 text-center text-xs text-white/60">
+          Test mode: orders and requests are checked but not sent.
+        </p>
+      )}
     </footer>
   );
 }

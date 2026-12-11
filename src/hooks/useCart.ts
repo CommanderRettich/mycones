@@ -1,73 +1,65 @@
 "use client";
 
 import { create } from "zustand";
-import type { Product } from "@/data/products";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { MAX_MC_PER_LINE, isValidMcQuantity } from "@/lib/checkout";
+import { knownSkus } from "@/lib/price-list";
 
-export interface CartItem {
-  product: Product;
-  qty: number;
+export interface CartLine {
+  sku: string;
+  mc: number;
 }
 
-interface CartStore {
-  items: CartItem[];
-  isB2B: boolean;
-  toggleB2B: () => void;
-  addItem: (product: Product, qty?: number) => void;
-  updateQty: (artCode: string, qty: number) => void;
-  removeItem: (artCode: string) => void;
-  setToMC: (artCode: string) => void;
-  clearCart: () => void;
-  getItemCount: () => number;
+interface CartState {
+  lines: CartLine[];
+  add: (sku: string, mc: number) => void;
+  setMc: (sku: string, mc: number) => void;
+  remove: (sku: string) => void;
+  clear: () => void;
 }
 
-export const useCart = create<CartStore>((set, get) => ({
-  items: [],
-  isB2B: false,
+const clamp = (mc: number) => Math.min(MAX_MC_PER_LINE, Math.max(1, Math.floor(mc)));
 
-  toggleB2B: () => set((state) => ({ isB2B: !state.isB2B })),
+/** localStorage is foreign input: keep only known articles with whole MC quantities. */
+function sanitise(raw: unknown): CartLine[] {
+  if (typeof raw !== "object" || raw === null) return [];
+  const lines: unknown = (raw as { lines?: unknown }).lines;
+  if (!Array.isArray(lines)) return [];
+  const out: CartLine[] = [];
+  for (const l of lines) {
+    if (typeof l !== "object" || l === null) continue;
+    const sku: unknown = (l as { sku?: unknown }).sku;
+    const mc: unknown = (l as { mc?: unknown }).mc;
+    if (typeof sku === "string" && knownSkus.has(sku) && isValidMcQuantity(mc) && !out.some((o) => o.sku === sku)) {
+      out.push({ sku, mc });
+    }
+  }
+  return out;
+}
 
-  addItem: (product, qty = 1) =>
-    set((state) => {
-      const existing = state.items.find(
-        (item) => item.product.artCode === product.artCode
-      );
-      if (existing) {
-        return {
-          items: state.items.map((item) =>
-            item.product.artCode === product.artCode
-              ? { ...item, qty: item.qty + qty }
-              : item
-          ),
-        };
-      }
-      return { items: [...state.items, { product, qty }] };
+export const useCart = create<CartState>()(
+  persist(
+    (set) => ({
+      lines: [],
+      add: (sku, mc) =>
+        set((s) => {
+          if (!knownSkus.has(sku)) return s;
+          const existing = s.lines.find((l) => l.sku === sku);
+          if (existing) {
+            return { lines: s.lines.map((l) => (l.sku === sku ? { sku, mc: clamp(l.mc + mc) } : l)) };
+          }
+          return { lines: [...s.lines, { sku, mc: clamp(mc) }] };
+        }),
+      setMc: (sku, mc) => set((s) => ({ lines: s.lines.map((l) => (l.sku === sku ? { sku, mc: clamp(mc) } : l)) })),
+      remove: (sku) => set((s) => ({ lines: s.lines.filter((l) => l.sku !== sku) })),
+      clear: () => set({ lines: [] }),
     }),
-
-  updateQty: (artCode, qty) =>
-    set((state) => ({
-      items:
-        qty <= 0
-          ? state.items.filter((item) => item.product.artCode !== artCode)
-          : state.items.map((item) =>
-              item.product.artCode === artCode ? { ...item, qty } : item
-            ),
-    })),
-
-  removeItem: (artCode) =>
-    set((state) => ({
-      items: state.items.filter((item) => item.product.artCode !== artCode),
-    })),
-
-  setToMC: (artCode) =>
-    set((state) => ({
-      items: state.items.map((item) =>
-        item.product.artCode === artCode
-          ? { ...item, qty: item.product.mcDisplays }
-          : item
-      ),
-    })),
-
-  clearCart: () => set({ items: [] }),
-
-  getItemCount: () => get().items.reduce((sum, item) => sum + item.qty, 0),
-}));
+    {
+      name: "mycones-cart",
+      version: 1,
+      storage: createJSONStorage(() => localStorage),
+      partialize: (s) => ({ lines: s.lines }),
+      merge: (persisted, current) => ({ ...current, lines: sanitise(persisted) }),
+    },
+  ),
+);
