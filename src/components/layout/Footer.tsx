@@ -1,60 +1,44 @@
 import Link from "next/link";
+import { BULK_URL, CONTACT_EMAILS, TEST_MODE } from "@/lib/site";
+import { ContactEmail } from "@/components/ui/ContactEmail";
+
+const LINKS = [
+  { href: BULK_URL, label: "Custom Cones" },
+  { href: "https://mountainhigh.club", label: "Distributors" },
+  { href: "https://cones.life", label: "Cones.life" },
+] as const;
 
 export function Footer() {
   return (
-    <footer className="border-t border-neutral-200 bg-neutral-50">
-      <div className="mx-auto max-w-7xl px-4 py-12">
-        <div className="grid gap-8 md:grid-cols-4">
-          <div>
-            <div className="mb-3 flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400 text-sm font-bold text-black">
-                MC
-              </div>
-              <span className="font-bold">MyCones</span>
-            </div>
-            <p className="text-sm text-neutral-500">
-              Das Original seit 1994 — in Europa entwickelt, weltweit
-              geliefert. Powered by The Original Cones.
-            </p>
-          </div>
-
-          <div>
-            <h4 className="mb-3 text-sm font-semibold">Shop</h4>
-            <ul className="space-y-2 text-sm text-neutral-500">
-              <li><Link href="/shop" className="hover:text-neutral-900">Alle Produkte</Link></li>
-              <li><Link href="/the-original-cones" className="hover:text-neutral-900">The Original Cones</Link></li>
-              <li><Link href="/the-original-cones/colored" className="hover:text-neutral-900">Colored Cones</Link></li>
-              <li><Link href="/konfigurator" className="hover:text-neutral-900">Konfigurator</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="mb-3 text-sm font-semibold">Für Händler</h4>
-            <ul className="space-y-2 text-sm text-neutral-500">
-              <li><Link href="/b2b" className="hover:text-neutral-900">Händler werden</Link></li>
-              <li><Link href="/b2b/dashboard" className="hover:text-neutral-900">Händler-Dashboard</Link></li>
-              <li><Link href="/kontakt" className="hover:text-neutral-900">Kontakt</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="mb-3 text-sm font-semibold">Rechtliches</h4>
-            <ul className="space-y-2 text-sm text-neutral-500">
-              <li><Link href="#" className="hover:text-neutral-900">Impressum</Link></li>
-              <li><Link href="#" className="hover:text-neutral-900">Datenschutz</Link></li>
-              <li><Link href="#" className="hover:text-neutral-900">AGB</Link></li>
-              <li><Link href="#" className="hover:text-neutral-900">Widerrufsrecht</Link></li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="mt-8 border-t border-neutral-200 pt-6 text-center text-xs text-neutral-400">
+    <footer className="bg-ink px-4 py-10 text-[15px] text-[#bbb] sm:px-6">
+      <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-6">
+        <div>
+          <p>MyCones is the distribution company for RAW®, Hybrid and The Original Cones®, part of Mountain High</p>
           <p>
-            Vandenberg Special Products B.V. — Mountain High | Rotterdam, NL
-            seit 1994
+            {CONTACT_EMAILS.map((e, i) => (
+              <span key={e}>
+                {i > 0 && " · "}
+                <ContactEmail email={e} />
+              </span>
+            ))}
+          </p>
+          <p className="mt-3 text-sm">
+            For adults 18+ only. <Link href="/price-list-request" className="underline underline-offset-4 hover:text-white">RAW and Hybrid price list</Link>
           </p>
         </div>
+        <div className="flex flex-wrap gap-5">
+          {LINKS.map((l) => (
+            <a key={l.href} href={l.href} rel="noopener" className="text-blush underline hover:text-white">
+              {l.label}
+            </a>
+          ))}
+        </div>
       </div>
+      {TEST_MODE && (
+        <p className="mx-auto mt-8 max-w-[1240px] border-t border-white/10 pt-4 text-xs text-white/60">
+          Test mode: orders and requests are checked but not sent.
+        </p>
+      )}
     </footer>
   );
 }
