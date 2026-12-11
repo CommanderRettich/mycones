@@ -1,16 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingCart } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { useHydrated } from "@/hooks/useHydrated";
 import { BULK_URL } from "@/lib/site";
 
 const nav = [
-  { href: "/#configurator", label: "Configurator" },
-  { href: "/#margins", label: "Margins" },
-  { href: "/range", label: "Range" },
+  { href: "/#build", label: "Build your order" },
+  { href: "/#all", label: "All products" },
+  { href: "/#range", label: "Range" },
 ];
+
+export function Logo({ className = "" }: { className?: string }) {
+  return (
+    <span className={`font-display text-2xl font-extrabold ${className}`}>
+      my<span className="ml-0.5 rounded-md bg-cherry px-1.5 text-white">cones</span>
+    </span>
+  );
+}
 
 export function Header() {
   const hydrated = useHydrated();
@@ -18,30 +25,28 @@ export function Header() {
   const shown = hydrated ? count : 0;
 
   return (
-    <header className="sticky top-0 z-40 bg-ink text-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
-        <Link href="/" className="font-display text-xl font-extrabold tracking-tight">
-          my<span className="text-cherry">cones</span>
+    <header className="sticky top-0 z-40 border-b border-[#eee] bg-white px-4 py-4 sm:px-6">
+      <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4">
+        <Link href="/" aria-label="MyCones, home">
+          <Logo />
         </Link>
-        <nav aria-label="Main" className="order-3 flex w-full flex-wrap gap-x-5 gap-y-1 text-sm sm:order-none sm:w-auto">
+        <nav aria-label="Main" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px]">
           {nav.map((n) => (
-            <Link key={n.href} href={n.href} className="text-white/80 hover:text-white">
+            <Link key={n.href} href={n.href} className="hover:text-black">
               {n.label}
             </Link>
           ))}
-          <a href={BULK_URL} className="text-white/80 hover:text-white" rel="noopener">
-            Bulk ↗
+          <a href={BULK_URL} rel="noopener" className="hover:text-black">
+            Custom branding
           </a>
+          <Link
+            href="/cart"
+            className="rounded-full bg-ink px-[18px] py-3 font-semibold text-white hover:bg-black"
+            aria-label={`Cart, ${shown} master cartons`}
+          >
+            Cart ({shown})
+          </Link>
         </nav>
-        <Link
-          href="/cart"
-          className="ml-auto inline-flex items-center gap-2 rounded-full bg-cherry px-4 py-2 text-sm font-semibold hover:bg-cherry-dark"
-          aria-label={`Cart, ${shown} mastercartons`}
-        >
-          <ShoppingCart className="size-4" aria-hidden />
-          <span>Cart</span>
-          <span className="rounded-full bg-white px-2 text-xs font-bold text-cherry tabular-nums">{shown}</span>
-        </Link>
       </div>
     </header>
   );

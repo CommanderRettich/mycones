@@ -64,8 +64,14 @@ export type OrderResult = { ok: true; order: Order } | { ok: false; errors: Orde
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-function str(v: unknown, max = 200): string {
-  return typeof v === "string" ? v.trim().slice(0, max) : "";
+/** Trimmed text, or null when it is longer than max (rejected with a field error, never cut silently). */
+export function boundedText(v: unknown, max = 200): string | null {
+  const s = typeof v === "string" ? v.trim() : "";
+  return s.length > max ? null : s;
+}
+
+export function tooLongMessage(max: number): string {
+  return `Use at most ${max} characters.`;
 }
 
 /** Whole mastercartons only: an integer from 1 to MAX_MC_PER_LINE. */
@@ -84,7 +90,7 @@ export function validateLines(raw: unknown, knownSkus: ReadonlySet<string>): Ord
     const mc: unknown = (item as { mc?: unknown }).mc;
     if (typeof sku !== "string" || !knownSkus.has(sku)) return "Your cart contains an unknown article.";
     if (seen.has(sku)) return "Your cart contains the same article twice.";
-    if (!isValidMcQuantity(mc)) return `Mastercartons must be whole numbers from 1 to ${MAX_MC_PER_LINE}.`;
+    if (!isValidMcQuantity(mc)) return `Master cartons must be whole numbers from 1 to ${MAX_MC_PER_LINE}.`;
     seen.add(sku);
     lines.push({ sku, mc });
   }
@@ -94,15 +100,21 @@ export function validateLines(raw: unknown, knownSkus: ReadonlySet<string>): Ord
 export function validateOrder(raw: unknown, knownSkus: ReadonlySet<string>): OrderResult {
   const r = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
   const errors: OrderErrors = {};
-  const company = str(r.company);
-  const contactName = str(r.contactName);
-  const email = str(r.email, 254);
-  const phone = str(r.phone, 40);
-  const street = str(r.street);
-  const postcode = str(r.postcode, 12);
-  const city = str(r.city);
-  const notes = str(r.notes, 1000);
-  const vatRaw = str(r.vatId, 30);
+  const tooLong: OrderErrors = {};
+  const take = (key: OrderField, max = 200): string => {
+    const s = boundedText(r[key], max);
+    if (s === null) tooLong[key] = tooLongMessage(max);
+    return s ?? "";
+  };
+  const company = take("company");
+  const contactName = take("contactName");
+  const email = take("email", 254);
+  const phone = take("phone", 40);
+  const street = take("street");
+  const postcode = take("postcode", 12);
+  const city = take("city");
+  const notes = take("notes", 1000);
+  const vatRaw = take("vatId", 30);
 
   if (!company) errors.company = "Company name is required.";
   if (!contactName) errors.contactName = "Contact name is required.";
@@ -120,6 +132,7 @@ export function validateOrder(raw: unknown, knownSkus: ReadonlySet<string>): Ord
   }
 
   if (r.ageConfirmed !== true) errors.ageConfirmed = "Please confirm that you are 18 or older.";
+  Object.assign(errors, tooLong);
 
   const lines = validateLines(r.lines, knownSkus);
   if (typeof lines === "string") errors.lines = lines;

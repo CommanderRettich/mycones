@@ -34,7 +34,7 @@ export function CheckoutForm() {
   if (lines.length === 0) {
     return (
       <p className="mt-8">
-        Your cart is empty. <Link href="/#configurator" className="font-semibold text-cherry underline">Open configurator</Link>
+        Your cart is empty. <Link href="/#build" className="font-semibold text-cherry underline">Build your order</Link>
       </p>
     );
   }

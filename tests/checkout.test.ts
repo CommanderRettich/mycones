@@ -79,3 +79,13 @@ test("checkout: Pflichtfelder und E-Mail", () => {
   }
   assert.equal(validateOrder(null, skus).ok, false);
 });
+
+test("checkout: zu lange Felder werden abgelehnt, nicht still gekuerzt", () => {
+  const r = validateOrder({ ...good, notes: "n".repeat(1001), city: "c".repeat(201) }, skus);
+  assert.equal(r.ok, false);
+  if (!r.ok) {
+    assert.match(r.errors.notes ?? "", /1000/);
+    assert.match(r.errors.city ?? "", /200/);
+  }
+  assert.equal(validateOrder({ ...good, notes: "n".repeat(1000) }, skus).ok, true);
+});

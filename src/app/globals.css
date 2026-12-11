@@ -2,7 +2,7 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #0b0b0b;
+  --foreground: #111111;
 }
 
 @theme inline {
@@ -10,8 +10,11 @@
   --color-foreground: var(--foreground);
   --color-cherry: #b01226;
   --color-cherry-dark: #8a0d1d;
-  --color-cherry-soft: #fbeaec;
-  --color-ink: #0b0b0b;
+  --color-cherry-soft: #fbe7ea;
+  --color-ink: #111111;
+  --color-blush: #ff8a98;
+  --color-mist: #f6f6f6;
+  --color-leaf: #1b5e20;
   --font-sans: var(--font-inter);
   --font-display: var(--font-poppins);
 }

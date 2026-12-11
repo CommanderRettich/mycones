@@ -9,7 +9,7 @@ import { Field, inputClass } from "@/components/ui/Field";
 import { TestModeNotice } from "@/components/ui/TestModeNotice";
 import { track } from "@/lib/track";
 
-export function RequestForm({ initialBrand }: { initialBrand: RequestBrand }) {
+export function RequestForm({ initialBrand, initialMessage = "" }: { initialBrand: RequestBrand; initialMessage?: string }) {
   const router = useRouter();
   const [brand, setBrand] = useState<RequestBrand>(initialBrand);
   const [errors, setErrors] = useState<RequestErrors>({});
@@ -47,7 +47,12 @@ export function RequestForm({ initialBrand }: { initialBrand: RequestBrand }) {
     });
   }
 
+  const label = REQUEST_BRANDS.find((b) => b.key === brand)?.label ?? "RAW";
+
   return (
+    <>
+    <h1 className="font-display text-3xl font-extrabold sm:text-[40px]">Request the {label} price list</h1>
+    <p className="mt-2 text-[#555]">RAW and Hybrid are sold on request. Leave your business details and we send you the current list, usually the same day.</p>
     <form onSubmit={onSubmit} noValidate className="mt-8 space-y-4">
       <TestModeNotice />
       <fieldset>
@@ -82,7 +87,7 @@ export function RequestForm({ initialBrand }: { initialBrand: RequestBrand }) {
         </Field>
       </div>
       <Field id="message" label="Message (optional)" error={errors.message}>
-        <textarea id="message" name="message" rows={3} maxLength={1000} className={inputClass} />
+        <textarea id="message" name="message" rows={3} maxLength={1000} defaultValue={initialMessage} aria-invalid={Boolean(errors.message)} className={inputClass} />
       </Field>
       <div>
         <label className="flex items-start gap-3">
@@ -96,5 +101,6 @@ export function RequestForm({ initialBrand }: { initialBrand: RequestBrand }) {
         {pending ? "Sending…" : "Request price list"}
       </button>
     </form>
+    </>
   );
 }

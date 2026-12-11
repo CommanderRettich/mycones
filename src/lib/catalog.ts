@@ -10,9 +10,9 @@ export const PACK_TYPES = ["conical-pack", "blister", "mini-bulk", "slidebox", "
 export type PackType = (typeof PACK_TYPES)[number];
 
 export const PAPER_LABELS: Record<Paper, string> = {
-  original: "Original",
+  original: "Original white",
   natural: "Natural",
-  hemp: "Bio Organic Hemp",
+  hemp: "Bio organic hemp",
   coloured: "Coloured",
 };
 
@@ -24,6 +24,9 @@ export const PACK_TYPE_LABELS: Record<PackType, string> = {
   basic: "Basic",
 };
 
+export const TRADE_UNITS = ["display", "box"] as const;
+export type TradeUnit = (typeof TRADE_UNITS)[number];
+
 export interface Product {
   sku: string;
   brand: "the-original-cones";
@@ -33,9 +36,12 @@ export interface Product {
   name: string;
   size: string;
   sizeMm: number;
-  filter: string | null;
+  /** Filter length in mm. null = not confirmed yet. */
+  filterMm: number | null;
   conesPerPack: number;
-  /** Packs (consumer units) per display box. null = not confirmed yet. */
+  /** Trade unit inside a mastercarton. */
+  unit: TradeUnit;
+  /** Packs (consumer units) per display or box. null = not confirmed yet. */
   packsPerBox: number | null;
   boxesPerMc: number;
   /** Net trade price per display box, EUR. */
@@ -103,8 +109,9 @@ function parseProduct(raw: unknown, i: number): Product {
     name: text(raw.name, f("name")),
     size: text(raw.size, f("size")),
     sizeMm: positive(raw.sizeMm, f("sizeMm")),
-    filter: nullable(raw.filter, (x) => text(x, f("filter"))),
+    filterMm: nullable(raw.filterMm, (x) => positive(x, f("filterMm"))),
     conesPerPack: positiveInt(raw.conesPerPack, f("conesPerPack")),
+    unit: oneOf(raw.unit, TRADE_UNITS, f("unit")),
     packsPerBox: nullable(raw.packsPerBox, (x) => positiveInt(x, f("packsPerBox"))),
     boxesPerMc: positiveInt(raw.boxesPerMc, f("boxesPerMc")),
     wholesalePerBox: positive(raw.wholesalePerBox, f("wholesalePerBox")),
@@ -132,4 +139,32 @@ export function parsePriceList(raw: unknown): PriceList {
 
 export function paperLabel(p: Pick<Product, "paper" | "colour">): string {
   return p.paper === "coloured" && p.colour ? `Coloured, ${p.colour}` : PAPER_LABELS[p.paper];
+}
+
+/** Short paper names for the product table. */
+export const PAPER_SHORT: Record<Paper, string> = {
+  original: "Original",
+  natural: "Natural",
+  hemp: "Hemp",
+  coloured: "Coloured",
+};
+
+/** "3 displays", "1 box". */
+export function unitCount(n: number, unit: TradeUnit): string {
+  if (n === 1) return `1 ${unit}`;
+  return `${n} ${unit === "box" ? "boxes" : "displays"}`;
+}
+
+export function coneCount(n: number): string {
+  return `${n} ${n === 1 ? "cone" : "cones"}`;
+}
+
+/** "King Size, 3 cones" */
+export function productTitle(p: Pick<Product, "name" | "conesPerPack">): string {
+  return `${p.name}, ${coneCount(p.conesPerPack)}`;
+}
+
+/** "King Size, Conical Pack, 3 cones": enough to tell articles apart in cart and order. */
+export function productLine(p: Pick<Product, "name" | "packType" | "conesPerPack">): string {
+  return `${p.name}, ${PACK_TYPE_LABELS[p.packType]}, ${coneCount(p.conesPerPack)}`;
 }

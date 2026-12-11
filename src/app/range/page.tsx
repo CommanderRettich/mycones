@@ -1,35 +1,36 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BULK_URL } from "@/lib/site";
+import { RangeSection } from "@/components/home/RangeSection";
+import { REQUEST_TOPICS, type RequestTopic } from "@/lib/request";
 
 export const metadata: Metadata = { title: "Range · MyCones" };
 
-const RANGE = [
-  { title: "Retail packs", text: "Pre-rolled cones in conical packs, blisters and slideboxes. Ready for the shelf.", href: "/#configurator", cta: "Configure" },
-  { title: "Coloured cones", text: "Pink Blush, Blue Breeze and Green Glow.", href: "/?paper=coloured#configurator", cta: "Configure" },
-  { title: "Bulk and custom branding", text: "Cones in bulk or with your own print.", href: BULK_URL, cta: "custom-cones.com ↗", external: true },
-  { title: "Filling devices", text: "Machines to fill pre-rolled cones.", href: "/price-list-request", cta: "On request" },
-  { title: "Tubes", text: "Doob tubes for single cones.", href: "/price-list-request", cta: "On request" },
-  { title: "Grinders and rolling trays", text: "Accessories for the counter.", href: "/price-list-request", cta: "On request" },
-] as const;
+const ON_REQUEST: { topic: RequestTopic; text: string }[] = [
+  { topic: "filling-devices", text: "Machines to fill pre-rolled cones." },
+  { topic: "tubes", text: "Doob tubes for single cones." },
+  { topic: "accessories", text: "Accessories for the counter." },
+];
 
 export default function RangePage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <h1 className="text-3xl font-extrabold">Range</h1>
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {RANGE.map((r) => (
-          <li key={r.title} className="flex flex-col rounded-2xl p-6 ring-1 ring-black/10">
-            <h2 className="text-xl font-bold">{r.title}</h2>
-            <p className="mt-2 flex-1 text-black/70">{r.text}</p>
-            {"external" in r ? (
-              <a href={r.href} target="_blank" rel="noopener noreferrer" className="mt-4 font-semibold text-cherry">{r.cta}</a>
-            ) : (
-              <Link href={r.href} className="mt-4 font-semibold text-cherry">{r.cta}</Link>
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <>
+      <RangeSection heading="h1" />
+      <section className="px-4 py-14 sm:px-6">
+        <div className="mx-auto max-w-[1240px]">
+          <h2 className="mb-6 font-display text-2xl font-extrabold">On request</h2>
+          <ul className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
+            {ON_REQUEST.map((r) => (
+              <li key={r.topic} className="flex flex-col rounded-[20px] border border-[#e5e5e5] p-6">
+                <h3 className="font-display text-xl font-extrabold">{REQUEST_TOPICS[r.topic]}</h3>
+                <p className="mt-1 flex-1 text-[15px] text-[#555]">{r.text}</p>
+                <Link href={`/price-list-request?topic=${r.topic}`} className="mt-4 font-bold text-cherry">
+                  Ask for prices →
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </>
   );
 }

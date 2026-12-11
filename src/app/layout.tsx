@@ -7,12 +7,12 @@ import { AgeGate } from "@/components/layout/AgeGate";
 import { KeinRadAufZahlen } from "@/components/ui/KeinRadAufZahlen";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight: ["700", "800"] });
+const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight: ["500", "600", "700", "800"] });
 
 export const metadata: Metadata = {
-  title: "MyCones: The Original Cones by the mastercarton",
+  title: "MyCones: distribution for RAW, Hybrid and The Original Cones",
   description:
-    "Trade supply of The Original Cones, RAW and Hybrid for shops in Germany, Austria, Switzerland and Benelux. Configure mastercartons, see your margin per pack.",
+    "We distribute RAW, Hybrid and The Original Cones to shops across Germany, Austria, Switzerland and the Benelux. Pick what you need, see your price and margin, order by the master carton.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

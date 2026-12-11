@@ -31,8 +31,8 @@ test("pricing: Regalmargen aus Falks Beispielen", () => {
 });
 
 test("pricing: fehlende Werte bleiben null und werden nie 0", () => {
-  const p = bySku("050-0024");
-  assert.equal(p.packsPerBox, null);
+  // Every article on the board has these values; a gap in a future list must still show as "tbc".
+  const p: Product = { ...bySku("050-0024"), packsPerBox: null, shelfPrice: null };
   assert.equal(conesPerMc(p), null);
   assert.equal(shelfMargin(p), null);
   assert.equal(shelfProfitPerMc(p), null);
@@ -56,7 +56,8 @@ test("pricing: Zeilensumme mal ganze MC", () => {
 });
 
 test("catalog: Datei ist gueltig, Artikelnummern eindeutig", () => {
-  assert.ok(list.products.length >= 34);
+  assert.equal(list.products.length, 55);
+  assert.ok(list.products.every((p) => p.packsPerBox !== null && p.shelfPrice !== null));
   assert.equal(new Set(list.products.map((p) => p.sku)).size, list.products.length);
 });
 

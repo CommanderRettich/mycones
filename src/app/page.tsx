@@ -1,16 +1,15 @@
-import { Suspense } from "react";
-import { BrandChooser } from "@/components/home/BrandChooser";
-import { Configurator } from "@/components/configurator/Configurator";
-import { MarginTable } from "@/components/home/MarginTable";
+import { Hero } from "@/components/home/Hero";
+import { BuildOrder } from "@/components/home/BuildOrder";
+import { AllProducts } from "@/components/home/AllProducts";
+import { RangeSection } from "@/components/home/RangeSection";
 
 export default function Home() {
   return (
     <>
-      <BrandChooser />
-      <Suspense fallback={<div id="configurator" className="mx-auto min-h-[600px] max-w-7xl px-4 py-14 sm:px-6" />}>
-        <Configurator />
-      </Suspense>
-      <MarginTable />
+      <Hero />
+      <BuildOrder />
+      <AllProducts />
+      <RangeSection />
     </>
   );
 }
