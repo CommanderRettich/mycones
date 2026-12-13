@@ -25,6 +25,11 @@ export function Footer() {
           <p className="mt-3 text-sm">
             For adults 18+ only. <Link href="/price-list-request" className="underline underline-offset-4 hover:text-white">RAW and Hybrid price list</Link>
           </p>
+          <p className="mt-3 text-sm">
+            <Link href="/imprint" className="underline underline-offset-4 hover:text-white">Imprint</Link>
+            {" · "}
+            <Link href="/privacy" className="underline underline-offset-4 hover:text-white">Privacy policy</Link>
+          </p>
         </div>
         <div className="flex flex-wrap gap-5">
           {LINKS.map((l) => (

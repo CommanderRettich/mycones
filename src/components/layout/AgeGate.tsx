@@ -1,8 +1,12 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const KEY = "mycones-age-18";
+/** Imprint and privacy policy must stay reachable without the age check. */
+const OPEN_PATHS = new Set(["/imprint", "/privacy"]);
 const EVENT = "mycones-age";
 
 function subscribe(cb: () => void) {
@@ -28,7 +32,9 @@ function confirmed(): boolean {
 
 /** Age check on first visit, on every entry page. Rendered on the server too, so nothing shows before the answer. */
 export function AgeGate() {
-  const ok = useSyncExternalStore(subscribe, confirmed, () => false);
+  const confirmedNow = useSyncExternalStore(subscribe, confirmed, () => false);
+  const pathname = usePathname();
+  const ok = confirmedNow || OPEN_PATHS.has(pathname);
   const [denied, setDenied] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const yesRef = useRef<HTMLButtonElement>(null);
@@ -80,6 +86,11 @@ export function AgeGate() {
             </button>
           </div>
         )}
+        <p className="mt-6 text-xs text-black/60">
+          <Link href="/imprint" className="underline underline-offset-4">Imprint</Link>
+          {" · "}
+          <Link href="/privacy" className="underline underline-offset-4">Privacy policy</Link>
+        </p>
       </div>
     </div>
   );
