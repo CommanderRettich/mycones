@@ -76,9 +76,11 @@ export default function PrivacyPage() {
           your message.
         </p>
         <p className="mt-2">
-          We use this data to answer your request, to prepare a contract and to carry it out. Legal basis is Art.
-          6(1)(b) GDPR. Where we have to keep order and invoice data under tax and commercial law, the legal basis is
-          Art. 6(1)(c) GDPR.
+          We use this data to answer your request, to prepare a contract and to carry it out. If you yourself are our
+          contract partner (for example as a sole trader), the legal basis is Art. 6(1)(b) GDPR. If you act for a
+          company, the legal basis is Art. 6(1)(f) GDPR; our legitimate interest is handling requests and contracts
+          with the company you work for. Where we have to keep order and invoice data under tax and commercial law,
+          the legal basis is Art. 6(1)(c) GDPR.
         </p>
       </section>
 
@@ -86,8 +88,8 @@ export default function PrivacyPage() {
         <h2>Contact by email</h2>
         <p>
           If you write to us by email, we process your email address, your name and the content of your message to
-          answer you. Legal basis is Art. 6(1)(b) GDPR where your message relates to a contract, otherwise Art.
-          6(1)(f) GDPR; our legitimate interest is answering enquiries.
+          answer you. Legal basis is Art. 6(1)(b) GDPR where you yourself are our contract partner, otherwise Art.
+          6(1)(f) GDPR; our legitimate interest is answering enquiries and handling business relations.
         </p>
       </section>
 
