@@ -1,8 +1,10 @@
 /**
  * Operator data for the imprint and the privacy policy, kept in one place.
+ * Change it here, nowhere else.
  *
- * Values in square brackets are visible placeholders. They are still missing and
- * come from the operator. Replace them here, nowhere else.
+ * Operator is WeTrack GmbH for now (Falk, 13.12.2026), same data as the
+ * imprint of cones.life. The VAT ID is still pending; replace `vatId` once
+ * it has been issued.
  *
  * When order and price-list requests start sending mail or writing to a CRM
  * (TEST_MODE off), the privacy policy section "Order and price-list requests"
@@ -10,22 +12,24 @@
  */
 
 export const OPERATOR = {
-  name: "Vandenberg Special Products B.V.",
-  street: "[STRASSE UND HAUSNUMMER]",
-  postcode: "[POSTLEITZAHL]",
-  city: "[ORT]",
-  country: "The Netherlands",
-  kvk: "[KVK-NUMMER]",
-  vat: "[BTW-NUMMER]",
-  directors: "[VERTRETUNGSBERECHTIGTE]",
-  phone: "[TELEFON]",
-  email: "[E-MAIL]",
+  name: "WeTrack GmbH",
+  street: "Schmelztalstraße 2a",
+  postcode: "53604",
+  city: "Bad Honnef",
+  country: "Germany",
+  managingDirector: "Falk Patrick Altenhöfer",
+  registerCourt: "Amtsgericht Stuttgart",
+  registerNumber: "HRB 752298",
+  vatId: "VAT ID pending",
+  contentResponsible: "Falk Patrick Altenhöfer",
+  phone: "+49 1782469278",
+  email: "info@cannabis-arzt.de",
 } as const;
 
 export const SUPERVISORY_AUTHORITY = {
-  name: "Autoriteit Persoonsgegevens",
-  address: ["Postbus 93374", "2509 AJ Den Haag", "The Netherlands"],
-  url: "https://autoriteitpersoonsgegevens.nl",
+  name: "Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (LDI NRW)",
+  address: ["Postfach 20 04 44", "40102 Düsseldorf", "Germany"],
+  url: "https://www.ldi.nrw.de",
 } as const;
 
 export const HOSTING = {

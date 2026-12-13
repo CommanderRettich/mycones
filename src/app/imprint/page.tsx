@@ -12,13 +12,13 @@ export default function ImprintPage() {
   return (
     <LegalPage title="Imprint">
       <section>
-        <h2>Operator of this website</h2>
+        <h2>Information pursuant to § 5 DDG</h2>
         <OperatorAddress />
       </section>
 
       <section>
         <h2>Represented by</h2>
-        <p>{OPERATOR.directors} (director)</p>
+        <p>{OPERATOR.managingDirector} (managing director)</p>
       </section>
 
       <section>
@@ -33,21 +33,23 @@ export default function ImprintPage() {
       <section>
         <h2>Registration</h2>
         <p>
-          Registered with the Netherlands Chamber of Commerce (Kamer van Koophandel)
+          Entered in the commercial register (Handelsregister)
           <br />
-          KvK number: {OPERATOR.kvk}
+          Register court: {OPERATOR.registerCourt}
+          <br />
+          Register number: {OPERATOR.registerNumber}
         </p>
       </section>
 
       <section>
         <h2>VAT number</h2>
-        <p>VAT identification number (BTW-id): {OPERATOR.vat}</p>
+        <p>VAT identification number pursuant to § 27a UStG: {OPERATOR.vatId}</p>
       </section>
 
       <section>
-        <h2>Responsible for the content</h2>
+        <h2>Responsible for the content pursuant to § 18(2) MStV</h2>
         <p>
-          {OPERATOR.directors}, address as above.
+          {OPERATOR.contentResponsible}, address as above.
         </p>
       </section>
 
